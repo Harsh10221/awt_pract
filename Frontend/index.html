@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRUD App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>CRUD Manager</h1>
+
+    <!-- Create / Update Form -->
+    <form id="item-form">
+      <input type="hidden" id="item-id">
+      
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" placeholder="Enter title..." required>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" rows="3" placeholder="Enter description..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="submit-btn">Add Item</button>
+        <button type="button" id="cancel-btn" class="hidden">Cancel Edit</button>
+      </div>
+    </form>
+
+    <hr>
+
+    <!-- Read / Delete List -->
+    <section>
+      <h2>Items</h2>
+      <ul id="item-list">
+        <!-- Items will be injected here by app.js -->
+        <li class="empty-state">No items yet. Add one above.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
