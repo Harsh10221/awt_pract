@@ -1,16 +1,20 @@
+import express from "express";
 import pool from "./config/db.js";
 
-try {
-  const callMethod  = ()  =>  {
-    const [result] = pool.execute('INSERT INTO todos (title, completed) VALUES (?, ?)',
-  ['dsa', false]);
+const app = express();
+app.use(express.json());
 
+const PORT = 3000;
+
+app.get('/api/todos', async (req, res) => {
+  try {
+    const [result] = await pool.execute('SELECT * FROM todos');
+    res.status(200).json(result);
+  } catch (error) {
+    res.status(500).json({ error: error });
   }
-  console.log(result);
-  
-} catch (error) {
-    console.error(error);
-}
+});
 
-export default callMethod;
-
+app.listen(PORT, () => {
+  console.log(`Server listening on http://localhost:${PORT}`);
+});
