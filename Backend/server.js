@@ -1,11 +1,13 @@
 import express from "express";
 import bcrypt from "bcrypt";
+import cookieParser from "cookie-parser";
 
 import pool from "./config/db.js";
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 const PORT = 3000;
 
@@ -27,7 +29,7 @@ app.post('/api/user/registration', async (req, res) => {
       return res.status(400).json({ error: "Email already exist" });
     }
 
-    const pass = await bcrypt.hash(password,10);
+    const pass = await bcrypt.hash(password, 10);
 
     const [result] = await pool.execute(
       'INSERT INTO user (name,email,password) VALUES (?,?,?)',
@@ -51,7 +53,7 @@ app.post('/api/user/login', async (req, res) => {
     const password = req.body.password;
 
     const [responseFromDB] = await pool.execute(
-      'SELECT email,password From user WHERE email = ?',
+      'SELECT email,password,id From user WHERE email = ?',
       [email]
     )
 
@@ -59,12 +61,22 @@ app.post('/api/user/login', async (req, res) => {
       return res.status(400).json({ error: "Email does not exist" });
     }
 
-    console.log(password);
-    console.log(responseFromDB[0].password);
-    const pass = await bcrypt.compare(password,responseFromDB[0].password);
+    // console.log(password);
+    // console.log(responseFromDB[0].password);
+    const pass = await bcrypt.compare(password, responseFromDB[0].password);
+    
+    if (pass == true) {
+      const sessionId = crypto.randomUUID();
+      
+      // console.log(sessionId);
+      // console.log(responseFromDB[0]);
+      
+      await pool.execute(
+        'INSERT INTO sessions (session_id,user_id,expires_at) VALUES (?,?, NOW() + INTERVAL 1 DAY)',
+        [sessionId, responseFromDB[0].id]
+      )
 
-    if(pass == true){
-      return res.status(200).json({message:"Login success"});
+      return res.cookie('session_id', sessionId, { httpOnly: true, secure: true, sameSite: "lax" }).status(200).json({ message: "Login success" });
     }
 
     return res.status(200).json({ message: "Registration successfull" });
@@ -86,6 +98,39 @@ app.get('/api/todos', async (req, res) => {
     res.status(500).json({ error: error });
   }
 });
+
+app.post('/api/create/todo', async (req,res)=>{
+    try {
+      // console.log(req.cookies);        
+      const session_id = req.cookies.session_id;
+      const title = req.body.title;
+      console.log(session_id);        
+        
+        const [results] = await pool.execute('SELECT user_id FROM sessions WHERE session_id = ? AND expires_at > NOW()',
+          [session_id]
+        )
+        
+        if(results.length == 0){
+            res.status(403).json({'message':'No session found, please login again'})
+        }
+        console.log(title);
+        console.log(results[0].user_id);
+        
+        
+        const [resultTodos] = await pool.execute('INSERT INTO todos (user_id,title,completed,created_at) VALUES (?,?,?,NOW ())',
+             [results[0].user_id,title,false]
+        )
+
+        res.status(200).json({'message':"Success"})
+    
+        
+    
+    } catch (error) {
+       res.status(500).json({'message':error.message}) 
+    }
+
+
+})
 
 app.listen(PORT, () => {
   console.log(`Server listening on http://localhost:${PORT}`);
