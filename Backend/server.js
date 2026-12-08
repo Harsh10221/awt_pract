@@ -160,7 +160,7 @@ app.get('/api/get/todos', async (req,res)=>{
             [results[0].user_id]
         )
 
-        res.status(200).json({'todos':[resultTodos]})
+        res.status(200).json(resultTodos)
     
         
     
@@ -172,14 +172,13 @@ app.get('/api/get/todos', async (req,res)=>{
 })
 
 
-
 app.delete('/api/delete/todo/:id', async (req,res)=>{
     try {
       // console.log(req.cookies);        
       const session_id = req.cookies.session_id;
       const todoId = req.params.id;
       // const title = req.body.title;
-      // console.log(session_id);        
+      console.log("This is todo ID",todoId);        
         
         const [results] = await pool.execute('SELECT user_id FROM sessions WHERE session_id = ? AND expires_at > NOW()',
           [session_id]
