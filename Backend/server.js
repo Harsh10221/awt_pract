@@ -82,7 +82,7 @@ app.post('/api/user/login', async (req, res) => {
         [sessionId, responseFromDB[0].id]
       )
 
-      return res.cookie('session_id', sessionId, { httpOnly: true, secure: true, sameSite: "lax" }).status(200).json({ message: "Login success" });
+      return res.cookie('session_id', sessionId).status(200).json({ message: "Login success" });
     }
 
     return res.status(400).json({ message: "Password is incorrect" });
@@ -109,7 +109,7 @@ app.post('/api/create/todo', async (req,res)=>{
     try {
       // console.log(req.cookies);        
       const session_id = req.cookies.session_id;
-      const title = req.body.title;
+      const title = req.body.todo;
       console.log(session_id);        
         
         const [results] = await pool.execute('SELECT user_id FROM sessions WHERE session_id = ? AND expires_at > NOW()',
