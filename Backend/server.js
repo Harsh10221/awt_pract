@@ -1,6 +1,7 @@
 import express from "express";
 import bcrypt from "bcrypt";
 import cookieParser from "cookie-parser";
+import cors from "cors";
 
 import pool from "./config/db.js";
 
@@ -8,6 +9,10 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.use(cors({
+  origin: 'http://localhost:8080',
+  credentials: true
+}))
 
 const PORT = 3000;
 
@@ -67,6 +72,7 @@ app.post('/api/user/login', async (req, res) => {
     
     if (pass == true) {
       const sessionId = crypto.randomUUID();
+      console.log("I am here")
       
       // console.log(sessionId);
       // console.log(responseFromDB[0]);
@@ -79,7 +85,7 @@ app.post('/api/user/login', async (req, res) => {
       return res.cookie('session_id', sessionId, { httpOnly: true, secure: true, sameSite: "lax" }).status(200).json({ message: "Login success" });
     }
 
-    return res.status(200).json({ message: "Registration successfull" });
+    return res.status(400).json({ message: "Password is incorrect" });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
