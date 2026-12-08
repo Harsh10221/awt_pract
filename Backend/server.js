@@ -89,15 +89,7 @@ app.post('/api/user/login', async (req, res) => {
 
 })
 
-
-app.get('/api/todos', async (req, res) => {
-  try {
-    const [result] = await pool.execute('SELECT * FROM todos');
-    res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({ error: error });
-  }
-});
+// todos
 
 app.post('/api/create/todo', async (req,res)=>{
     try {
@@ -131,6 +123,122 @@ app.post('/api/create/todo', async (req,res)=>{
 
 
 })
+
+//should be get request
+app.get('/api/get/todos', async (req,res)=>{
+  // {
+//                 "id": 3,
+//                 "user_id": 8,
+//                 "title": "Buy vegitables",
+//                 "completed": 0,
+//                 "created_at": "2026-12-07T11:32:32.000Z"
+//             },
+    try {
+      // console.log(req.cookies);        
+      const session_id = req.cookies.session_id;
+      // const title = req.body.title;
+      console.log(session_id);        
+        
+        const [results] = await pool.execute('SELECT user_id FROM sessions WHERE session_id = ? AND expires_at > NOW()',
+          [session_id]
+        )
+        
+        if(results.length == 0){
+            res.status(403).json({'message':'No session found, please login again'})
+        }
+        // console.log(title);
+        console.log(results[0].user_id);
+        
+        
+        const [resultTodos] = await pool.execute('SELECT * FROM todos WHERE user_id = ?',
+            [results[0].user_id]
+        )
+
+        res.status(200).json({'todos':[resultTodos]})
+    
+        
+    
+    } catch (error) {
+       res.status(500).json({'message':error.message}) 
+    }
+
+
+})
+
+
+
+app.delete('/api/delete/todo/:id', async (req,res)=>{
+    try {
+      // console.log(req.cookies);        
+      const session_id = req.cookies.session_id;
+      const todoId = req.params.id;
+      // const title = req.body.title;
+      // console.log(session_id);        
+        
+        const [results] = await pool.execute('SELECT user_id FROM sessions WHERE session_id = ? AND expires_at > NOW()',
+          [session_id]
+        )
+        
+        if(results.length == 0){
+            res.status(403).json({'message':'No session found, please login again'})
+        }
+        // console.log(title);
+        console.log(results[0].user_id);
+        
+        
+        const [resultTodos] = await pool.execute('DELETE FROM todos WHERE id = ?',
+             [todoId]
+        )
+
+        res.status(200).json({'message':"Success"})
+    
+        
+    
+    } catch (error) {
+       res.status(500).json({'message':error.message}) 
+    }
+
+
+})
+
+
+app.patch('/api/update/todo/:id', async (req,res)=>{
+    try {
+      // console.log(req.cookies);        
+      const session_id = req.cookies.session_id;
+      const todoId = req.params.id;
+      // const title = req.body.title;
+      // console.log(session_id);        
+        
+        const [results] = await pool.execute('SELECT user_id FROM sessions WHERE session_id = ? AND expires_at > NOW()',
+          [session_id]
+        )
+        
+        if(results.length == 0){
+            res.status(403).json({'message':'No session found, please login again'})
+        }
+        // console.log(title);
+        // console.log(results[0].user_id);
+        
+        
+        const [resultTodos] = await pool.execute('UPDATE todos SET completed = NOT completed WHERE id = ?',
+             [todoId]
+        )
+
+        res.status(200).json({'message':"Success"})
+    
+        
+    
+    } catch (error) {
+       res.status(500).json({'message':error.message}) 
+    }
+
+
+})
+
+
+
+
 
 app.listen(PORT, () => {
   console.log(`Server listening on http://localhost:${PORT}`);
