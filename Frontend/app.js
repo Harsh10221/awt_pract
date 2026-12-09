@@ -1,14 +1,13 @@
-
 const API = 'http://localhost:3000/api/';
 const todoList = document.getElementById('todo-list');
 const hasCookie = document.cookie.includes("session_id=");
 
 const AllBtn = document.querySelector("#All-Todos");
 
-let todos;
+let todos = [];
 
 async function getTodos() {
-    console.log("i am running")
+    // console.log("i am running")
     const res = await fetch(API + "get/todos", {
         method: 'GET',
         credentials: "include",
@@ -18,10 +17,14 @@ async function getTodos() {
     })
     todos = await res.json();
 
-    console.log(todos);
-    renderTodos();
+    // console.log(todos);
+    // renderTodos();
 }
-getTodos();
+async function getTodosInitial(){
+   await getTodos();
+   await renderTodos();
+}
+getTodosInitial()
 
 
 document.querySelector('#UserLoginForm').addEventListener('submit', async (e) => {
@@ -85,7 +88,7 @@ async function renderTodos() {
     todoList.innerHTML = "";
     todos.forEach(element => {
 
-        console.log("Normal render running  ")
+        // console.log("Normal render running  ")
         const li = document.createElement("li");
         li.className = "todo-item";
         li.dataset.id = element.id;
@@ -109,7 +112,7 @@ async function renderTodos() {
         })
 
         li.querySelector(".todo-checkbox").addEventListener("change", async () => {
-            await updateTodo(element.id);
+            await updateTodoCompletion(element.id);
         })
 
         li.querySelector(".edit-btn").addEventListener("click", async () => {
@@ -175,7 +178,7 @@ document.querySelector('#All-Todos').addEventListener('click', () => {
 const activeBtn = document.querySelector('#Active-Todos');
 // document.querySelector('#Active-Todos').addEventListener('click', async (e) => {
 activeBtn.addEventListener('click', async (e) => {
-    console.log("i have been clicked");
+    // console.log("i have been clicked");
     pulseButton(activeBtn);
     e.preventDefault();
     todoList.innerHTML = "";
@@ -207,7 +210,7 @@ activeBtn.addEventListener('click', async (e) => {
 
             li.querySelector(".todo-checkbox").addEventListener("change", async () => {
                 li.remove();
-                await updateTodo(element.id);
+                await updateTodoCompletion(element.id);
             })
 
 
@@ -225,7 +228,7 @@ activeBtn.addEventListener('click', async (e) => {
 const CompletedBtn = document.querySelector('#Completed-Todos');
 // document.querySelector('#Completed-Todos').addEventListener('click', async (e) => {
 CompletedBtn.addEventListener('click', async (e) => {
-    console.log("i have been clicked");
+    // console.log("i have been clicked");
     pulseButton(CompletedBtn);
     e.preventDefault();
     todoList.innerHTML = "";
@@ -257,7 +260,7 @@ CompletedBtn.addEventListener('click', async (e) => {
 
             li.querySelector(".todo-checkbox").addEventListener("change", async () => {
                 li.remove();
-                await updateTodo(element.id);
+                await updateTodoCompletion(element.id);
             })
 
             todoList.appendChild(li);
@@ -319,7 +322,7 @@ document.querySelector('#todo-form').addEventListener('submit', async (e) => {
     const todo = document.querySelector('#todo-input').value;
     // const email = document.querySelector('#reg-email').value;
     // const password = document.querySelector('#reg-password').value;
-    console.log(todo);
+    // console.log(todo);
 
     const response = await fetch(API + "create/todo", {
         method: 'POST',
@@ -344,7 +347,7 @@ document.querySelector('.delete-btn').addEventListener('click', async (e) => {
     const todoId = todo.dataset.id;
     // const email = document.querySelector('#reg-email').value;
     // const password = document.querySelector('#reg-password').value;
-    console.log(todoId);
+    // console.log(todoId);
 
     const response = await fetch(API + "delete/todo", {
         method: 'DELETE',
@@ -370,10 +373,23 @@ async function deleteTodo(todoId) {
 
 }
 
+async function updateTodoCompletion(todoId) {
+    const response = await fetch(API + `update/todo/${todoId}`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        credentials: "include"
+        
+
+    })
+    getTodos()
+
+}
 
 
 async function updateTodo(todoId, title) {
-    console.log(title)
+    // console.log(title)
     const response = await fetch(API + `update/content`, {
         method: 'PATCH',
         headers: {
@@ -386,7 +402,8 @@ async function updateTodo(todoId, title) {
         })
 
     })
-    getTodos()
+    await getTodos()
+    await renderTodos()
 
 }
 
@@ -396,6 +413,3 @@ function pulseButton(btn) {
     void btn.offsetWidth;
     btn.classList.add('clicked');
 }
-
-
-
