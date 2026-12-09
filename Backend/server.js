@@ -10,7 +10,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(cors({
-  origin: 'http://localhost:8080',
+  origin: 'http://localhost:8000',
   credentials: true
 }))
 
@@ -240,6 +240,44 @@ app.patch('/api/update/todo/:id', async (req,res)=>{
 
 
 })
+
+
+app.patch('/api/update/content', async (req,res)=>{
+    try {
+      // console.log(req.cookies);        
+      const session_id = req.cookies.session_id;
+      const todoId = req.body.todoId;
+      const title = req.body.title;
+      // console.log(session_id);        
+        
+      
+      console.log(title);
+        const [results] = await pool.execute('SELECT user_id FROM sessions WHERE session_id = ? AND expires_at > NOW()',
+          [session_id]
+        )
+        
+        if(results.length == 0){
+            res.status(403).json({'message':'No session found, please login again'})
+        }
+        // console.log(results[0].user_id);
+        
+        
+        const [resultTodos] = await pool.execute('UPDATE todos SET title = ? WHERE id = ?',
+             [title,todoId]
+        )
+
+        res.status(200).json({'message':"Success"})
+    
+        
+    
+    } catch (error) {
+       res.status(500).json({'message':error.message}) 
+    }
+
+
+})
+
+
 
 
 
