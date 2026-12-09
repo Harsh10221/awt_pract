@@ -5,124 +5,394 @@
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
+@keyframes bgDrift {
+  0%, 100% {
+    background-position: 0% 50%, 100% 0%, 80% 100%, 0% 0%;
+  }
+  50% {
+    background-position: 100% 20%, 0% 80%, 20% 40%, 100% 100%;
+  }
+}
+
+@keyframes cardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes formFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes badgeFloat {
+  0%, 100% {
+    transform: translateY(0);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+  }
+  50% {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(5, 150, 105, 0.48);
+  }
+}
+
+@keyframes todoSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes checkBounce {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes filterPop {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  40% {
+    transform: scale(0.95) translateY(2px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
 body {
-  background-color: #f3f4f6;
-  color: #111827;
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 3rem 1rem;
+  padding: 3.5rem 1.25rem;
+  color: #0d281c;
+  /* Rich Emerald & Forest Mesh Gradient Background */
+  background-color: #071d14;
+  background-image:
+    radial-gradient(at 15% 20%, rgba(16, 185, 129, 0.45) 0px, transparent 52%),
+    radial-gradient(at 85% 15%, rgba(20, 184, 166, 0.36) 0px, transparent 50%),
+    radial-gradient(at 75% 85%, rgba(132, 204, 22, 0.24) 0px, transparent 52%),
+    linear-gradient(135deg, #04140e 0%, #064e3b 55%, #047857 100%);
+  background-size: 160% 160%, 160% 160%, 160% 160%, 100% 100%;
+  background-attachment: fixed;
+  animation: bgDrift 18s ease-in-out infinite;
 }
 
-.app {
+.layout {
   width: 100%;
-  max-width: 520px;
-  background-color: #ffffff;
+  max-width: 980px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+/* Shared Frosted Card */
+.card {
+  width: 100%;
+  background: rgba(248, 255, 251, 0.96);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(167, 243, 208, 0.65);
+  border-radius: 20px;
+  box-shadow: 0 22px 55px rgba(2, 24, 15, 0.45);
+  animation: cardEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card:hover {
+  border-color: rgba(110, 231, 183, 0.9);
+  box-shadow: 0 26px 62px rgba(2, 24, 15, 0.52);
+}
+
+/* Auth Card */
+.auth-card {
+  max-width: 400px;
+  padding: 2.25rem 2rem;
+}
+
+.mode-radio {
+  display: none;
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.brand-badge {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 0.85rem;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #10b981, #047857);
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+  animation: badgeFloat 3.4s ease-in-out infinite;
+}
+
+.auth-header h1 {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #062e20;
+  margin-bottom: 0.25rem;
+}
+
+.auth-header p {
+  font-size: 0.9rem;
+  color: #4b6b5c;
+}
+
+/* Pure CSS Tabs */
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background-color: #e6f6ee;
+  padding: 0.3rem;
   border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-  padding: 1.75rem;
+  margin-bottom: 1.35rem;
+  border: 1px solid #ccebd9;
+}
+
+.auth-tab {
+  text-align: center;
+  color: #4b6b5c;
+  padding: 0.55rem;
+  border-radius: 9px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+}
+
+.auth-tab:hover {
+  color: #065f46;
+}
+
+/* Hide both forms by default */
+.form-login,
+.form-register {
+  display: none;
+}
+
+/* Show Login when #mode-login is checked */
+#mode-login:checked ~ .auth-tabs .tab-login,
+#mode-register:checked ~ .auth-tabs .tab-register {
+  background-color: #ffffff;
+  color: #047857;
+  box-shadow: 0 3px 10px rgba(4, 120, 87, 0.16);
+}
+
+#mode-login:checked ~ .form-login {
+  display: block;
+  animation: formFadeIn 0.3s ease both;
+}
+
+#mode-register:checked ~ .form-register {
+  display: block;
+  animation: formFadeIn 0.3s ease both;
+}
+
+/* Form Inputs */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #134e37;
+}
+
+.form-group input,
+#todo-input {
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid #c6e8d4;
+  border-radius: 11px;
+  font-size: 0.95rem;
+  color: #0d281c;
+  background-color: #f4fbf7;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+}
+
+.form-group input::placeholder,
+#todo-input::placeholder {
+  color: #7c9c8c;
+}
+
+.form-group input:focus,
+#todo-input:focus {
+  outline: none;
+  border-color: #10b981;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+}
+
+/* Buttons */
+button {
+  border: none;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: scale(0.97) translateY(0);
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  padding: 0.72rem 1.25rem;
+  box-shadow: 0 5px 14px rgba(5, 150, 105, 0.3);
+}
+
+.primary-btn:hover {
+  background: linear-gradient(135deg, #059669, #047857);
+  box-shadow: 0 8px 20px rgba(5, 150, 105, 0.42);
+}
+
+.full-width {
+  width: 100%;
+  margin-top: 0.4rem;
+}
+
+/* To-Do App Card */
+.app {
+  max-width: 520px;
+  padding: 2rem;
+  animation-delay: 0.08s;
 }
 
 .app-header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 1.25rem;
+  align-items: center;
+  margin-bottom: 1.35rem;
 }
 
 .app-header h1 {
-  font-size: 1.5rem;
+  font-size: 1.55rem;
   font-weight: 700;
+  color: #062e20;
 }
 
 #task-count {
   font-size: 0.85rem;
-  color: #6b7280;
+  color: #047857;
+  background-color: #dcfce7;
+  border: 1px solid #bbf7d0;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+#task-count:hover {
+  transform: scale(1.04);
+  background-color: #bbf7d0;
 }
 
 #todo-form {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.55rem;
   margin-bottom: 1.25rem;
 }
 
 #todo-input {
   flex: 1;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 0.95rem;
-}
-
-#todo-input:focus {
-  outline: none;
-  border-color: #2563eb;
-}
-
-button {
-  border: none;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-#submit-btn {
-  background-color: #2563eb;
-  color: #ffffff;
-  padding: 0.65rem 1.15rem;
-}
-
-#submit-btn:hover {
-  background-color: #1d4ed8;
 }
 
 #cancel-btn {
-  background-color: #e5e7eb;
-  color: #374151;
-  padding: 0.65rem 0.9rem;
+  background-color: #dcfce7;
+  color: #065f46;
+  padding: 0.7rem 0.95rem;
 }
 
 #cancel-btn:hover {
-  background-color: #d1d5db;
+  background-color: #bbf7d0;
 }
 
 .hidden {
   display: none;
 }
 
+/* Filters */
 .filters {
   display: flex;
-  gap: 0.4rem;
-  margin-bottom: 1rem;
-  border-bottom: 1px solid #e5e7eb;
+  gap: 0.45rem;
+  margin-bottom: 1.05rem;
+  border-bottom: 1px solid #d1fae5;
   padding-bottom: 0.75rem;
 }
 
 .filter-btn {
   background-color: transparent;
-  color: #6b7280;
-  padding: 0.35rem 0.75rem;
+  color: #4b6b5c;
+  padding: 0.42rem 0.9rem;
   font-size: 0.85rem;
+  border-radius: 9px;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
 
 .filter-btn:hover {
-  background-color: #f3f4f6;
-  color: #111827;
+  background-color: #ecfdf5;
+  color: #047857;
 }
 
 .filter-btn.active {
-  background-color: #eff6ff;
-  color: #2563eb;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
 }
 
+.filter-btn.clicked {
+  animation: filterPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Task List */
 #todo-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.65rem;
 }
 
 .todo-item {
@@ -130,10 +400,19 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.75rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  padding: 0.82rem 0.95rem;
+  border: 1px solid #d1fae5;
+  border-radius: 13px;
   background-color: #ffffff;
+  animation: todoSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.todo-item:hover {
+  border-color: #6ee7b7;
+  background-color: #fafffc;
+  transform: translateX(3px);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.12);
 }
 
 .todo-left {
@@ -142,45 +421,56 @@ button {
   gap: 0.75rem;
   flex: 1;
   min-width: 0;
+  cursor: pointer;
 }
 
 .todo-checkbox {
   width: 18px;
   height: 18px;
-  accent-color: #2563eb;
+  accent-color: #059669;
   cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.todo-checkbox:checked {
+  animation: checkBounce 0.28s ease;
 }
 
 .todo-text {
   font-size: 0.95rem;
+  color: #0d281c;
   word-break: break-word;
+  transition: color 0.22s ease, opacity 0.22s ease;
 }
 
-.todo-item.completed .todo-text {
+/* Pure CSS strikethrough when checkbox is checked */
+.todo-checkbox:checked + .todo-text {
   text-decoration: line-through;
-  color: #9ca3af;
+  color: #7c9c8c;
+  opacity: 0.8;
 }
 
 .todo-actions {
   display: flex;
-  gap: 0.35rem;
+  gap: 0.45rem;
 }
 
 .edit-btn {
-  background-color: #fef3c7;
-  color: #b45309;
-  padding: 0.35rem 0.65rem;
+  background-color: #d1fae5;
+  color: #065f46;
+  padding: 0.38rem 0.75rem;
   font-size: 0.8rem;
 }
 
 .edit-btn:hover {
-  background-color: #fde68a;
+  background-color: #a7f3d0;
+  color: #064e3b;
 }
 
 .delete-btn {
   background-color: #fee2e2;
   color: #b91c1c;
-  padding: 0.35rem 0.65rem;
+  padding: 0.38rem 0.75rem;
   font-size: 0.8rem;
 }
 
@@ -190,7 +480,76 @@ button {
 
 .empty-state {
   text-align: center;
-  color: #9ca3af;
+  color: #6b8f7e;
   font-size: 0.9rem;
-  padding: 1.5rem 0;
+  padding: 1.75rem 0;
+  animation: formFadeIn 0.3s ease both;
+}
+
+/* Shared base styles for action buttons */
+.todo-actions button {
+  padding: 6px 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 7px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.14s ease, box-shadow 0.2s ease;
+}
+
+.todo-actions button:hover {
+  transform: translateY(-1px);
+}
+
+.todo-actions button:active {
+  transform: scale(0.97) translateY(0);
+}
+
+/* Update button (Emerald accent) */
+.update-btn {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25);
+}
+
+.update-btn:hover {
+  background: linear-gradient(135deg, #059669, #047857);
+  box-shadow: 0 5px 14px rgba(5, 150, 105, 0.35);
+}
+
+/* Cancel button (Subtle neutral) */
+.cancel-btn {
+  background-color: #e5e7eb;
+  color: #374151;
+}
+
+.cancel-btn:hover {
+  background-color: #d1d5db;
+}
+
+/* Inline edit input field */
+.todo-edit-input {
+  padding: 5px 9px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: #0d281c;
+  border: 2px solid #10b981;
+  border-radius: 8px;
+  outline: none;
+  background-color: #ffffff;
+  animation: formFadeIn 0.2s ease both;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.todo-edit-input:focus {
+  border-color: #059669;
+  box-shadow: 0 0 0 3.5px rgba(16, 185, 129, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

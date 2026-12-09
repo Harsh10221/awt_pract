@@ -1,6 +1,7 @@
 import express from "express";
 import bcrypt from "bcrypt";
 import cookieParser from "cookie-parser";
+import cors from "cors";
 
 import pool from "./config/db.js";
 
@@ -8,6 +9,10 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.use(cors({
+  origin: 'http://localhost:8000',
+  credentials: true
+}))
 
 const PORT = 3000;
 
@@ -67,6 +72,7 @@ app.post('/api/user/login', async (req, res) => {
     
     if (pass == true) {
       const sessionId = crypto.randomUUID();
+      console.log("I am here")
       
       // console.log(sessionId);
       // console.log(responseFromDB[0]);
@@ -76,10 +82,10 @@ app.post('/api/user/login', async (req, res) => {
         [sessionId, responseFromDB[0].id]
       )
 
-      return res.cookie('session_id', sessionId, { httpOnly: true, secure: true, sameSite: "lax" }).status(200).json({ message: "Login success" });
+      return res.cookie('session_id', sessionId).status(200).json({ message: "Login success" });
     }
 
-    return res.status(200).json({ message: "Registration successfull" });
+    return res.status(400).json({ message: "Password is incorrect" });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
@@ -95,7 +101,7 @@ app.post('/api/create/todo', async (req,res)=>{
     try {
       // console.log(req.cookies);        
       const session_id = req.cookies.session_id;
-      const title = req.body.title;
+      const title = req.body.todo;
       console.log(session_id);        
         
         const [results] = await pool.execute('SELECT user_id FROM sessions WHERE session_id = ? AND expires_at > NOW()',
@@ -154,7 +160,7 @@ app.get('/api/get/todos', async (req,res)=>{
             [results[0].user_id]
         )
 
-        res.status(200).json({'todos':[resultTodos]})
+        res.status(200).json(resultTodos)
     
         
     
@@ -166,14 +172,13 @@ app.get('/api/get/todos', async (req,res)=>{
 })
 
 
-
 app.delete('/api/delete/todo/:id', async (req,res)=>{
     try {
       // console.log(req.cookies);        
       const session_id = req.cookies.session_id;
       const todoId = req.params.id;
       // const title = req.body.title;
-      // console.log(session_id);        
+      console.log("This is todo ID",todoId);        
         
         const [results] = await pool.execute('SELECT user_id FROM sessions WHERE session_id = ? AND expires_at > NOW()',
           [session_id]
@@ -235,6 +240,44 @@ app.patch('/api/update/todo/:id', async (req,res)=>{
 
 
 })
+
+
+app.patch('/api/update/content', async (req,res)=>{
+    try {
+      // console.log(req.cookies);        
+      const session_id = req.cookies.session_id;
+      const todoId = req.body.todoId;
+      const title = req.body.title;
+      // console.log(session_id);        
+        
+      
+      console.log(title);
+        const [results] = await pool.execute('SELECT user_id FROM sessions WHERE session_id = ? AND expires_at > NOW()',
+          [session_id]
+        )
+        
+        if(results.length == 0){
+            res.status(403).json({'message':'No session found, please login again'})
+        }
+        // console.log(results[0].user_id);
+        
+        
+        const [resultTodos] = await pool.execute('UPDATE todos SET title = ? WHERE id = ?',
+             [title,todoId]
+        )
+
+        res.status(200).json({'message':"Success"})
+    
+        
+    
+    } catch (error) {
+       res.status(500).json({'message':error.message}) 
+    }
+
+
+})
+
+
 
 
 
