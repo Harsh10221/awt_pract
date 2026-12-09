@@ -1,4 +1,5 @@
-const API = 'http://localhost:3000/api/';
+// const API = 'http://localhost:3000/api/';
+const API = 'https://awt-pract.onrender.com/api/';
 const todoList = document.getElementById('todo-list');
 const hasCookie = document.cookie.includes("session_id=");
 
@@ -45,6 +46,10 @@ document.querySelector('#UserLoginForm').addEventListener('submit', async (e) =>
         })
 
     });
+
+    if(response.ok){
+        window.location.reload();
+    }
 
     // console.log(response);
 
