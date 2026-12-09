@@ -10,7 +10,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(cors({
-  origin: 'http://localhost:8000',
+  origin: process.env.CORS_URL,
   credentials: true
 }))
 
@@ -82,7 +82,9 @@ app.post('/api/user/login', async (req, res) => {
         [sessionId, responseFromDB[0].id]
       )
 
-      return res.cookie('session_id', sessionId).status(200).json({ message: "Login success" });
+      return res.cookie('session_id', sessionId,{
+        maxAge: 24 * 60 * 60 * 1000
+      }).status(200).json({ message: "Login success" });
     }
 
     return res.status(400).json({ message: "Password is incorrect" });
