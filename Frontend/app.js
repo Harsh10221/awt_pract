@@ -21,11 +21,23 @@ async function getTodos() {
     // console.log(todos);
     // renderTodos();
 }
-async function getTodosInitial(){
-   await getTodos();
-   await renderTodos();
+// async function getTodosInitial(){
+//    await getTodos();
+//    await renderTodos();
+// }
+// getTodosInitial()
+
+async function checkAuthANdLoad() {
+    const response = await fetch(API + 'get/todos', {
+    credentials: 'include'
+  });
+
+  if(response.ok){
+    const todos = await response.json();
+    renderTodos(todos);
+  }
 }
-getTodosInitial()
+checkAuthANdLoad()
 
 
 document.querySelector('#UserLoginForm').addEventListener('submit', async (e) => {
