@@ -83,7 +83,8 @@ app.post('/api/user/login', async (req, res) => {
       )
 
       return res.cookie('session_id', sessionId,{
-        maxAge: 24 * 60 * 60 * 1000
+        maxAge: 24 * 60 * 60 * 1000,
+        sameSite:"none"
       }).status(200).json({ message: "Login success" });
     }
 
