@@ -26,16 +26,25 @@ async function getTodos() {
 //    await renderTodos();
 // }
 // getTodosInitial()
+const authCardEle = document.getElementById('authCard');
+const todoCardEle = document.getElementById('todoCard');
 
 async function checkAuthANdLoad() {
     const response = await fetch(API + 'get/todos', {
-    credentials: 'include'
-  });
+        credentials: 'include'
+    });
 
-  if(response.ok){
-    const todos = await response.json();
-    renderTodos(todos);
-  }
+    if (response.ok) {
+        console.log("Inside resposne ok")
+        authCardEle.classList.add('hidden');
+        todos = await response.json();
+        console.log("Todos from response",todos)
+        await renderTodos(todos);
+        todoCardEle.classList.remove('hidden');
+    } else {
+        todoCardEle.classList.add('hidden');
+        authCardEle.classList.remove('hidden');
+    }
 }
 checkAuthANdLoad()
 
@@ -58,6 +67,8 @@ document.querySelector('#UserLoginForm').addEventListener('submit', async (e) =>
         })
 
     });
+
+    checkAuthANdLoad()
 
     // if(response.ok){
     //     window.location.reload();
@@ -91,17 +102,18 @@ document.querySelector('#register-form').addEventListener('submit', async (e) =>
     })
 })
 
-if (hasCookie) {
-    const elememt = document.getElementById('authCard');
-    elememt.remove();
-} else {
-    const elememt = document.getElementById('todoCard');
-    elememt.remove();
-}
+// if (hasCookie) {
+//     const elememt = document.getElementById('authCard');
+//     elememt.remove();
+// } else {
+//     const elememt = document.getElementById('todoCard');
+//     elememt.remove();
+// }
 
 
 //REender todos
 async function renderTodos() {
+    console.log("Inside rendeTodo",todos)
     todoList.innerHTML = "";
     todos.forEach(element => {
 
@@ -397,7 +409,7 @@ async function updateTodoCompletion(todoId) {
             'Content-Type': 'application/json'
         },
         credentials: "include"
-        
+
 
     })
     getTodos()
