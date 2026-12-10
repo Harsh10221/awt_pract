@@ -47,9 +47,9 @@ document.querySelector('#UserLoginForm').addEventListener('submit', async (e) =>
 
     });
 
-    if(response.ok){
-        window.location.reload();
-    }
+    // if(response.ok){
+    //     window.location.reload();
+    // }
 
     // console.log(response);
 
